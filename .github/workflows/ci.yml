@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  pull_request: {branches: [main]}
+  push: {branches: [main]}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Generate a small dataset
+        run: python data/gen.py --rows 200000 --out data/sport_events.parquet
+      - name: Unit tests (router)
+        run: pytest -q
+      - name: Smoke benchmark (duckdb + polars)
+        run: python -m enginerouter.cli bench --path data/sport_events.parquet --engines duckdb,polars

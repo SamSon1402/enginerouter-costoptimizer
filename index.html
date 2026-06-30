@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EngineRouter — Right engine, every job</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000; --bg-2:#0a0a0d; --bg-3:#121217;
+    --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.14);
+    --text:#fff; --text-2:#9a9aa6; --text-3:#5b5b64;
+    --accent:#7c8cf8; --accent-dim:rgba(124,140,248,.14);
+    --duck:#e3b341; --polars:#7aa2f7; --spark:#f0726d;
+    --pass:#5fd49a; --r:16px;
+    --display:'Poppins',sans-serif; --body:'Inter',sans-serif; --mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body); background:var(--bg); color:var(--text); min-height:100vh;
+    -webkit-font-smoothing:antialiased; line-height:1.5; overflow-x:hidden}
+  body::before{content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(55% 45% at 82% -5%, rgba(99,102,241,.18), transparent 60%),
+      radial-gradient(40% 40% at 102% 32%, rgba(139,92,246,.10), transparent 60%),
+      radial-gradient(50% 55% at -5% 105%, rgba(70,90,170,.06), transparent 60%)}
+  .wrap{position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:0 28px}
+
+  header{position:sticky; top:0; z-index:50; backdrop-filter:blur(16px);
+    background:linear-gradient(180deg,rgba(0,0,0,.86),rgba(0,0,0,.4)); border-bottom:1px solid var(--line)}
+  .nav{display:flex; align-items:center; justify-content:space-between; height:66px}
+  .brand{display:flex; align-items:center; gap:11px}
+  .mark{width:30px;height:30px}
+  .brand b{font-family:var(--display); font-weight:600; font-size:1.15rem; letter-spacing:-.01em}
+  .brand span{color:var(--text-3); font-weight:500}
+  .nav-right{display:flex; align-items:center; gap:26px}
+  .nav-right a{color:var(--text-2); text-decoration:none; font-size:.92rem; transition:color .2s}
+  .nav-right a:hover{color:var(--text)}
+  .nav-cta{background:#fff; color:#000; padding:9px 18px; border-radius:999px; font-size:.88rem;
+    font-weight:500; text-decoration:none; transition:transform .2s}
+  .nav-cta:hover{transform:translateY(-1px)}
+
+  .hero{text-align:center; padding:96px 0 64px; max-width:900px; margin:0 auto}
+  h1{font-family:var(--display); font-weight:600; font-size:clamp(2.5rem,6vw,4.4rem);
+    line-height:1.05; letter-spacing:-.025em; margin-bottom:26px}
+  h1 em{font-style:normal; color:var(--accent)}
+  .lede{font-size:1.15rem; color:var(--text-2); max-width:640px; margin:0 auto}
+  .cta-row{display:flex; gap:13px; justify-content:center; margin-top:38px; flex-wrap:wrap}
+  .btn{font-family:var(--body); font-weight:500; font-size:.96rem; border:none; border-radius:999px;
+    padding:14px 28px; cursor:pointer; transition:all .2s; text-decoration:none; display:inline-flex;
+    align-items:center; gap:8px}
+  .btn-white{background:#fff; color:#000}
+  .btn-white:hover{transform:translateY(-1px); box-shadow:0 10px 36px rgba(255,255,255,.14)}
+  .btn-ghost{background:rgba(255,255,255,.02); color:#fff; border:1px solid rgba(255,255,255,.16)}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.32); background:rgba(255,255,255,.05)}
+  .ctx{display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:42px}
+  .ctx span{font-family:var(--mono); font-size:.72rem; color:var(--text-2);
+    background:rgba(255,255,255,.03); border:1px solid var(--line); padding:6px 12px; border-radius:999px}
+
+  .work{display:grid; grid-template-columns:1fr 400px; gap:18px; padding:18px 0 90px}
+  @media(max-width:1080px){.work{grid-template-columns:1fr}}
+  .col{display:flex; flex-direction:column; gap:18px}
+  .card{background:var(--bg-2); border:1px solid var(--line); border-radius:var(--r); overflow:hidden}
+  .card-h{padding:16px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center;
+    justify-content:space-between; gap:10px}
+  .card-h h3{font-family:var(--display); font-size:.96rem; font-weight:600; letter-spacing:-.01em;
+    display:flex; align-items:center; gap:9px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .card-h .meta{font-family:var(--mono); font-size:.7rem; color:var(--text-3)}
+  .card-b{padding:18px}
+
+  .sizeval{display:flex; align-items:baseline; gap:10px; margin-bottom:4px}
+  .sizeval .n{font-family:var(--display); font-size:2.7rem; font-weight:600; letter-spacing:-.025em}
+  .sizeval .u{font-family:var(--mono); color:var(--text-2)}
+  .field-lab{font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--text-3); margin:18px 0 10px}
+  input[type=range]{-webkit-appearance:none; width:100%; height:6px; border-radius:999px;
+    background:linear-gradient(90deg,var(--duck),var(--polars),var(--spark)); outline:none; cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:20px; height:20px; border-radius:50%;
+    background:#fff; border:3px solid var(--bg); box-shadow:0 0 0 1px var(--line-2); cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;
+    border:3px solid var(--bg); cursor:pointer}
+  .scale{display:flex; justify-content:space-between; font-family:var(--mono); font-size:.66rem;
+    color:var(--text-3); margin-top:8px}
+  .jobtypes{display:flex; gap:7px; flex-wrap:wrap}
+  .chip{font-family:var(--body); font-size:.85rem; color:var(--text-2); background:var(--bg-3);
+    border:1px solid var(--line); padding:8px 14px; border-radius:999px; cursor:pointer; transition:all .18s}
+  .chip:hover{border-color:var(--line-2); color:var(--text)}
+  .chip.on{background:var(--accent-dim); border-color:var(--accent); color:#c7cdff}
+
+  .reco{border:1px solid var(--accent); border-radius:13px; padding:16px; background:var(--accent-dim); margin-bottom:16px}
+  .reco .rt{font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:8px}
+  .reco .rname{font-family:var(--display); font-size:1.7rem; font-weight:600; display:flex; align-items:center; gap:10px}
+  .reco .rwhy{font-size:.85rem; color:var(--text-2); margin-top:6px}
+  .ebadge{width:11px;height:11px;border-radius:3px}
+
+  .engines{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  .eng{background:var(--bg-3); border:1px solid var(--line); border-radius:12px; padding:13px;
+    transition:all .25s; position:relative}
+  .eng.win{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent)}
+  .eng.infeasible{opacity:.4}
+  .eng .en{font-family:var(--display); font-weight:600; font-size:.9rem; display:flex; align-items:center;
+    gap:7px; margin-bottom:10px}
+  .eng .erow{display:flex; justify-content:space-between; font-family:var(--mono); font-size:.74rem;
+    margin:5px 0; color:var(--text-2)}
+  .eng .erow b{color:var(--text); font-weight:500}
+  .eng .winbadge{position:absolute; top:-8px; right:10px; font-family:var(--mono); font-size:.6rem;
+    background:var(--accent); color:#000; padding:2px 7px; border-radius:999px; font-weight:600; display:none}
+  .eng.win .winbadge{display:block}
+
+  .save-row{display:flex; gap:12px}
+  .save{flex:1; background:var(--bg-3); border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center}
+  .save .sn{font-family:var(--display); font-size:1.9rem; font-weight:600; color:var(--pass)}
+  .save .sl{font-family:var(--mono); font-size:.66rem; color:var(--text-3); text-transform:uppercase; letter-spacing:.08em; margin-top:3px}
+  .callout{display:flex; align-items:center; gap:14px; background:var(--bg-3); border:1px solid var(--line);
+    border-left:3px solid var(--accent); border-radius:0 12px 12px 0; padding:13px 16px; margin-top:14px}
+  .callout .ci{font-size:1.3rem}
+  .callout .ct{font-size:.85rem}
+  .callout .ct b{color:var(--accent)}
+  .callout .cs{font-family:var(--mono); font-size:.7rem; color:var(--text-3); margin-top:2px}
+
+  .chartwrap{position:relative}
+  svg{display:block; width:100%; height:auto}
+  .legend{display:flex; gap:16px; margin-top:10px; font-family:var(--mono); font-size:.72rem; color:var(--text-2)}
+  .legend span{display:flex; align-items:center; gap:6px}
+  .legend i{width:14px; height:3px; border-radius:2px; display:inline-block}
+
+  .code{font-family:var(--mono); font-size:.76rem; line-height:1.7; background:#060608;
+    border:1px solid var(--line); border-radius:11px; padding:14px; overflow-x:auto; white-space:pre}
+  .code .k{color:#aab2ff} .code .s{color:var(--pass)} .code .c{color:var(--text-3)}
+
+  footer{border-top:1px solid var(--line); padding:28px 0; color:var(--text-3); font-size:.82rem;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px}
+  footer .mono{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" fill="none">
+        <path d="M6 22l6-8 4 4 8-10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6" cy="22" r="2" fill="#fff"/><circle cx="24" cy="8" r="2" fill="#fff"/>
+      </svg>
+      <b>EngineRouter<span>·CostOptimizer</span></b>
+    </div>
+    <div class="nav-right">
+      <a href="#router">Router</a>
+      <a href="#bench">Benchmark</a>
+      <a class="nav-cta" href="#router">Size a job</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>Right engine, <em>every job.</em><br>Stop paying cluster prices for small data.</h1>
+    <p class="lede">Most transformation jobs don't need a Spark cluster. EngineRouter sizes each job and
+      sends it to the cheapest engine that fits — DuckDB in-process for the tiny ones, Polars on a single
+      pod for mid-size, Spark only when the data is genuinely big.</p>
+    <div class="cta-row">
+      <a class="btn btn-white" href="#router">Size a job</a>
+      <a class="btn btn-ghost" href="#bench">See the benchmark</a>
+    </div>
+    <div class="ctx">
+      <span>Delta on S3 · Glue catalog</span>
+      <span>Single-node Polars / DuckDB</span>
+      <span>Spark only when it pays</span>
+      <span>Cold start 8 min → 2 min</span>
+    </div>
+  </section>
+
+  <section class="work" id="router">
+    <div class="col">
+      <div class="card">
+        <div class="card-h"><h3><span class="dot"></span>Size a job</h3><span class="meta" id="jobMeta">aggregation</span></div>
+        <div class="card-b">
+          <div class="sizeval"><div class="n" id="sizeN">12</div><div class="u" id="sizeU">GB input</div></div>
+          <input type="range" id="slider" min="0" max="1000" value="560">
+          <div class="scale"><span>1 MB</span><span>1 GB</span><span>50 GB</span><span>1 TB</span><span>5 TB</span></div>
+          <div class="field-lab">Job shape</div>
+          <div class="jobtypes" id="jobtypes">
+            <div class="chip on" data-j="agg">Aggregation</div>
+            <div class="chip" data-j="join">Multi-table join</div>
+            <div class="chip" data-j="feat">ML feature prep</div>
+          </div>
+          <div class="reco" style="margin-top:18px">
+            <div class="rt">Router picks</div>
+            <div class="rname"><span class="ebadge" id="recoBadge"></span><span id="recoName">—</span></div>
+            <div class="rwhy" id="recoWhy">—</div>
+          </div>
+          <div class="engines" id="engines"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>This job vs always-Spark</h3><span class="meta" id="vsMeta"></span></div>
+        <div class="card-b">
+          <div class="save-row">
+            <div class="save"><div class="sn" id="saveCost">—</div><div class="sl">cost saved</div></div>
+            <div class="save"><div class="sn" id="saveTime">—</div><div class="sl">faster end-to-end</div></div>
+            <div class="save"><div class="sn" id="saveCold">—</div><div class="sl">less cold start</div></div>
+          </div>
+          <div class="callout">
+            <div class="ci">⚡</div>
+            <div><div class="ct">Moving a job off a Spark cluster cut cold start from <b>8 min to 2 min</b>.</div>
+              <div class="cs">— pattern from Decathlon Digital's public Spark → Polars migration</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" id="bench">
+      <div class="card">
+        <div class="card-h"><h3>Runtime by data size</h3><span class="meta">log–log</span></div>
+        <div class="card-b">
+          <div class="chartwrap"><svg id="chart" viewBox="0 0 360 240" preserveAspectRatio="none"></svg></div>
+          <div class="legend">
+            <span><i style="background:var(--duck)"></i>DuckDB</span>
+            <span><i style="background:var(--polars)"></i>Polars</span>
+            <span><i style="background:var(--spark)"></i>Spark</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Estimated monthly impact</h3><span class="meta">~30k jobs</span></div>
+        <div class="card-b">
+          <div class="sizeval"><div class="n" style="color:var(--pass)" id="monthlySave">€0</div><div class="u">/ month saved</div></div>
+          <p style="color:var(--text-3);font-size:.78rem;margin-top:6px">
+            Based on a typical mix where most Sport-domain jobs are under 50 GB — routed off Spark to single-node engines.</p>
+          <div class="code" style="margin-top:14px">
+<span class="c"># router decision, per job</span>
+engine = <span class="k">route</span>(
+  size_gb=input_bytes/<span class="s">1e9</span>,
+  shape=<span class="s">"aggregation"</span>)
+<span class="c"># → cheapest feasible engine wins</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap"><footer>
+  <span>EngineRouter-CostOptimizer · interactive concept demo</span>
+  <span class="mono">Decathlon · Analytics Engineer (Sport — Quality)</span>
+</footer></div>
+
+<script>
+const RATE={duck:0.012, polars:0.030, spark:0.220};
+const COLD={duck:0.05, polars:2.0, spark:8.0};
+const CAP ={duck:25, polars:300, spark:Infinity};
+const SHAPE={agg:{mult:1.0,label:'aggregation'}, join:{mult:1.45,label:'multi-table join'},
+             feat:{mult:1.7,label:'ML feature prep'}};
+let shape='agg';
+function runtime(eng,gb,m){const x=gb;
+  if(eng==='duck')   return (x*0.35*(1+Math.pow(x/25,2)*2))*m;
+  if(eng==='polars') return (x*0.16*(1+Math.pow(x/300,2)*1.5))*m;
+  return (x*0.05+1.5)*m;}
+function total(eng,gb,m){return runtime(eng,gb,m)+COLD[eng];}
+function cost(eng,gb,m){return RATE[eng]*total(eng,gb,m);}
+function feasible(eng,gb){return gb<=CAP[eng];}
+function posToGb(p){const lo=Math.log10(0.001),hi=Math.log10(5000);return Math.pow(10,lo+(hi-lo)*(p/1000));}
+function fmtSize(gb){
+  if(gb<0.001) return [(gb*1e6).toFixed(0),'KB input'];
+  if(gb<1) return [(gb*1000).toFixed(gb*1000<10?1:0),'MB input'];
+  if(gb<1000) return [gb.toFixed(gb<10?1:0),'GB input'];
+  return [(gb/1000).toFixed(2),'TB input'];}
+function eur(v){return v<1?'€'+v.toFixed(2):v<1000?'€'+v.toFixed(0):'€'+(v/1000).toFixed(1)+'k';}
+function mins(v){return v<1?(v*60).toFixed(0)+'s':v<60?v.toFixed(1)+'m':(v/60).toFixed(1)+'h';}
+const ENGINES=[
+  {id:'duck', name:'DuckDB', color:'var(--duck)', node:'in-process'},
+  {id:'polars', name:'Polars', color:'var(--polars)', node:'1 pod · streaming'},
+  {id:'spark', name:'Spark', color:'var(--spark)', node:'6-worker cluster'},
+];
+function render(){
+  const p=+document.getElementById('slider').value; const gb=posToGb(p); const m=SHAPE[shape].mult;
+  const [sv,su]=fmtSize(gb);
+  document.getElementById('sizeN').textContent=sv; document.getElementById('sizeU').textContent=su;
+  document.getElementById('jobMeta').textContent=SHAPE[shape].label;
+  const rows=ENGINES.map(e=>({...e, feas:feasible(e.id,gb), cost:cost(e.id,gb,m), tot:total(e.id,gb,m), cold:COLD[e.id]}));
+  const feas=rows.filter(r=>r.feas); const win=feas.reduce((a,b)=>b.cost<a.cost?b:a, feas[0]);
+  document.getElementById('recoName').textContent=win.name+'  —  '+win.node;
+  document.getElementById('recoBadge').style.background=win.color;
+  const whyMap={
+    duck:'Fits in memory in-process — near-zero startup, no cluster to pay for.',
+    polars:'Too big for in-process, small enough for one streaming pod — skips the cluster overhead.',
+    spark:'Genuinely large — distribution finally beats single-node despite the cold start.'};
+  document.getElementById('recoWhy').textContent=whyMap[win.id];
+  const el=document.getElementById('engines'); el.innerHTML='';
+  rows.forEach(r=>{const d=document.createElement('div');
+    d.className='eng'+(r.id===win.id?' win':'')+(r.feas?'':' infeasible');
+    d.innerHTML=`<div class="winbadge">cheapest</div>
+      <div class="en"><span class="ebadge" style="background:${r.color}"></span>${r.name}</div>
+      <div class="erow"><span>runtime</span><b>${r.feas?mins(r.tot-r.cold):'—'}</b></div>
+      <div class="erow"><span>cold start</span><b>${mins(r.cold)}</b></div>
+      <div class="erow"><span>cost</span><b>${r.feas?eur(r.cost):'OOM'}</b></div>`;
+    el.appendChild(d);});
+  const sp=rows.find(r=>r.id==='spark');
+  const cSave=(1-win.cost/sp.cost)*100, tSave=(1-win.tot/sp.tot)*100, coldSave=sp.cold-win.cold;
+  document.getElementById('saveCost').textContent=(cSave>0?Math.round(cSave):0)+'%';
+  document.getElementById('saveTime').textContent=(tSave>0?Math.round(tSave):0)+'%';
+  document.getElementById('saveCold').textContent=coldSave>0?coldSave.toFixed(1)+'m':'0m';
+  document.getElementById('vsMeta').textContent=win.id==='spark'?'Spark is the right call here':'routed to '+win.name;
+  drawChart(gb);
+}
+function drawChart(curGb){
+  const W=360,H=240,padL=8,padR=8,padT=10,padB=20; const m=SHAPE[shape].mult;
+  const xLo=Math.log10(0.001), xHi=Math.log10(5000);
+  const pts=[]; for(let i=0;i<=120;i++){pts.push(posToGb(i/120*1000));}
+  const allY=[]; ENGINES.forEach(e=>pts.forEach(g=>{if(feasible(e.id,g))allY.push(total(e.id,g,m));}));
+  const yLo=Math.log10(Math.max(0.03,Math.min(...allY))), yHi=Math.log10(Math.max(...allY));
+  const X=g=>padL+((Math.log10(g)-xLo)/(xHi-xLo))*(W-padL-padR);
+  const Y=v=>H-padB-((Math.log10(Math.max(0.03,v))-yLo)/(yHi-yLo))*(H-padT-padB);
+  let svg='';
+  for(let gx of [0.001,1,50,1000,5000]){const x=X(gx);
+    svg+=`<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="rgba(255,255,255,.05)"/>`;}
+  ENGINES.forEach(e=>{let d=''; let started=false;
+    pts.forEach(g=>{if(!feasible(e.id,g)){started=false;return;}
+      const x=X(g),y=Y(total(e.id,g,m)); d+=(started?' L':'M')+x.toFixed(1)+' '+y.toFixed(1); started=true;});
+    svg+=`<path d="${d}" fill="none" stroke="${e.color}" stroke-width="2" opacity=".9"/>`;});
+  const cx=X(curGb);
+  svg+=`<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${H-padB}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const feas=ENGINES.filter(e=>feasible(e.id,curGb));
+  const win=feas.reduce((a,b)=>cost(b.id,curGb,m)<cost(a.id,curGb,m)?b:a,feas[0]);
+  svg+=`<circle cx="${cx}" cy="${Y(total(win.id,curGb,m))}" r="4.5" fill="${win.color}" stroke="#000" stroke-width="2"/>`;
+  document.getElementById('chart').innerHTML=svg;
+}
+function monthly(){
+  const mix=[[0.2,0.30],[1,0.20],[8,0.20],[40,0.14],[120,0.10],[600,0.06]];
+  const jobs=30000; let routed=0, allspark=0;
+  mix.forEach(([gb,w])=>{const m=1.1; const n=jobs*w;
+    const feas=ENGINES.filter(e=>feasible(e.id,gb));
+    const win=feas.reduce((a,b)=>cost(b.id,gb,m)<cost(a.id,gb,m)?b:a,feas[0]);
+    routed+=n*cost(win.id,gb,m); allspark+=n*cost('spark',gb,m);});
+  return allspark-routed;
+}
+function countUp(el,target){let v=0; const step=target/40;
+  const t=setInterval(()=>{v+=step; if(v>=target){v=target;clearInterval(t);} el.textContent=eur(v);},20);}
+document.getElementById('slider').addEventListener('input', render);
+document.querySelectorAll('#jobtypes .chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('#jobtypes .chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); shape=c.dataset.j; render();});
+render();
+countUp(document.getElementById('monthlySave'), monthly());
+</script>
+</body>
+</html>
